@@ -1,0 +1,178 @@
+/* Face It With Faith: motion + app parts shared by Look B and Look C (with motion.js). Every hidden start state sits
+   inside no-preference, so less motion (or no JS) shows the finished page. Movement is transform and opacity only. */
+:root{
+  --m-ease:cubic-bezier(.32,.72,0,1);--m-out:cubic-bezier(.16,1,.3,1);--m-spring:cubic-bezier(.34,1.56,.64,1);
+  --wrap:1600px;--pad:clamp(18px,3.6vw,56px);
+  --dock-bg:rgba(16,17,20,.86);--dock-fg:#F8F6F1;--dock-on:rgba(248,246,241,.14);
+}
+html{scrollbar-gutter:auto}
+body{overflow-x:clip}
+section,[id]{scroll-margin-top:0}
+.pg{position:relative;z-index:1}
+
+/* ---------- reveals ---------- */
+.ws{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.14em .07em .2em;margin:-.14em -.07em -.2em}
+.wi{display:inline-block}
+@media (prefers-reduced-motion:no-preference){
+  .js .rv{opacity:0;transform:translate3d(0,28px,0);transition:opacity .8s var(--m-ease) var(--d,0s),transform 1s var(--m-out) var(--d,0s)}
+  .js .rv.is-in{opacity:1;transform:none}
+  .js .rv.rvw{opacity:1;transform:none}
+  .js .rvw .wi{transform:translate3d(0,118%,0);transition:transform 1.05s var(--m-out) calc(var(--d,0s) + min(var(--i),18) * 42ms)}
+  .js .rvw.is-in .wi{transform:none}
+  /* the hero plays its words from CSS at first paint, so the headline never waits for the scripts */
+  .js [data-scene=top] .wi{animation:wi-up 1.15s var(--m-out) calc(.12s + min(var(--i),18) * 60ms) backwards}
+  .js [data-scene=top] .in{animation:in-up 1s var(--m-out) var(--d,.5s) backwards}
+}
+@keyframes wi-up{from{transform:translate3d(0,118%,0)}}
+@keyframes in-up{from{opacity:0;transform:translate3d(0,20px,0)}}
+
+/* ---------- founder words light up one by one with the scroll: motion.js marks each word, a short fade joins the steps
+   (a frame touches only the word that changes) ---------- */
+.fw{opacity:1}
+.is-fill .fw{display:inline-block;opacity:var(--fw-dim,.46);transition:opacity .3s linear;will-change:opacity} /* own layer: a fade never repaints the quote */
+.is-fill .fw.is-lit{opacity:1}
+.is-fill .fw--gold{transition:opacity .3s linear,color .3s linear}
+.is-fill .fw--gold:not(.is-lit){color:inherit} /* unlit it matches the other words (passes 3:1); it turns gold as it lights */
+
+/* ---------- the logo mark: its own shapes rise (sunrise) or draw in (draw); the last frame is the logo itself ---------- */
+.mk{transform-box:view-box;transform-origin:500.5px 264px}
+@media (prefers-reduced-motion:no-preference){
+  .js .rv[data-sunrise]{opacity:1;transform:none}
+  .js .rv[data-sunrise] .mk{opacity:0;transform:scale(.35)}
+  .js .rv[data-sunrise] .mk--seed{transform:scale(.01)}
+  .js .rv[data-sunrise].is-in .mk{opacity:1;transform:none;transition:transform 1.2s var(--m-spring) calc(.15s + var(--k) * 85ms),opacity .45s linear calc(.15s + var(--k) * 85ms)}
+}
+[data-draw] .mk{stroke:currentColor;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-dasharray:1;
+  stroke-dashoffset:calc(1 - clamp(0,(var(--p,1) - .1 - var(--k) * .018) * 4.2,1));fill-opacity:clamp(0,calc((var(--p,1) - .36) * 7),1)}
+/* phones and tablets: the mark sits at the top of a tall stacked block, so it draws while it rises and fills mid-screen */
+@media (max-width:1023.98px){
+  [data-draw] .mk{stroke-dashoffset:calc(1 - clamp(0,(var(--p,1) - .12 - var(--k) * .012) * 7.143,1));fill-opacity:clamp(0,calc((var(--p,1) - .3) * 12.5),1)}
+}
+
+/* ---------- moving trust row ---------- */
+.mq{overflow:hidden}
+.mq__track{display:flex;width:max-content}
+.mq__list{display:flex;flex:none}
+.mq__list li{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;padding-inline:calc(var(--mq-gap,56px) / 2)}
+@media (prefers-reduced-motion:no-preference){
+  .mq__track{animation:mq 64s linear infinite}
+  .mq:hover .mq__track,.mq:focus-within .mq__track,.mq.is-off .mq__track{animation-play-state:paused}
+}
+@keyframes mq{to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){
+  .mq__track{width:auto}.mq__list[aria-hidden]{display:none}.mq__list{flex-wrap:wrap;justify-content:center;width:100%}
+}
+
+/* ---------- hero loop: still under, film fades in over it ---------- */
+[data-loop]{position:relative;overflow:hidden}
+[data-loop] img,[data-loop] video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-loop] picture{display:contents}
+[data-loop] video{opacity:0;transition:opacity .7s linear}
+[data-loop].is-playing video{opacity:1}
+.loopbtn{position:absolute;z-index:4;width:44px;height:44px;border-radius:999px;display:grid;place-items:center;background:rgba(11,11,12,.42);color:#F8F6F1;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .2s}
+.loopbtn:hover{background:rgba(11,11,12,.68)}
+.loopbtn[hidden]{display:none}
+.loopbtn[aria-pressed=false] .loopbtn__play,.loopbtn[aria-pressed=true] .loopbtn__pause{display:none}
+
+/* ---------- set price: $116 apart, rolls to $99 when the set locks, then the struck price and the saving pop ---------- */
+.price__now [data-count]{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){
+  .js .price--roll .price__was{opacity:0;transform:translate3d(-8px,0,0)}
+  .js .price--roll [data-pop]{opacity:0;transform:scale(.4) rotate(-8deg)}
+  .js .price--roll.is-set .price__was{opacity:1;transform:none;transition:opacity .4s,transform .6s var(--m-out)}
+  .js .price--roll.is-set [data-pop]{opacity:1;transform:none;transition:transform .75s var(--m-spring) .12s,opacity .25s .12s}
+}
+
+/* ---------- main buttons lean to the pointer; a label follows it over films ---------- */
+[data-magnet]{translate:var(--mx,0px) var(--my,0px);transition:translate .45s var(--m-out),transform .18s var(--m-out),background-color .25s,color .25s,border-color .25s,box-shadow .3s}
+.cursor{position:fixed;left:0;top:0;z-index:80;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:999px;display:grid;place-items:center;background:var(--cursor-bg,#F4EADD);color:var(--cursor-fg,#0B0B0C);font:600 13px/1 var(--f-body);letter-spacing:.02em;pointer-events:none;opacity:0;scale:.4;transition:opacity .25s,scale .45s var(--m-spring)}
+.cursor.is-on{opacity:1;scale:1}
+
+/* ---------- "Added" island ---------- */
+.island{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));z-index:90;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:min(460px,calc(100vw - 24px));padding:8px;border-radius:26px;background:#0E0F12;color:#F8F6F1;box-shadow:0 2px 8px rgba(0,0,0,.2),0 24px 60px rgba(0,0,0,.34);transform:translate3d(-50%,-150%,0) scale(.9);opacity:0;transition:transform .4s var(--m-ease),opacity .25s}
+.island[hidden]{display:none}
+.island.is-in{transform:translate3d(-50%,0,0);opacity:1;transition:transform .7s var(--m-spring),opacity .25s}
+.island.is-out{transform:translate3d(-50%,-150%,0) scale(.94);opacity:0}
+.island__img{width:56px;height:56px;border-radius:18px;background:#fff;object-fit:contain;padding:3px}
+.island__txt{margin:0;display:grid;gap:2px;font:500 13.5px/1.35 var(--f-body);color:rgba(248,246,241,.78);min-width:0}
+.island__txt b{font:600 15px/1.25 var(--f-body);color:#F8F6F1}
+.island__txt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.island__txt .island__hint{white-space:normal;color:#E2BE6E}
+.island__btn{min-height:44px;padding:0 18px;border-radius:999px;background:#F8F6F1;color:#0E0F12;font:600 14px/1 var(--f-body);transition:background-color .2s}
+.island__btn:hover{background:#fff}
+.island__btn:focus-visible{outline:2px solid #C89B3C;outline-offset:2px}
+
+/* ---------- phone stories ---------- */
+.stories{display:none}
+.story{display:grid;justify-items:center;gap:8px;width:78px;text-align:center;color:inherit}
+.story__ring{display:block;width:74px;height:74px;padding:3px;border-radius:999px;background:var(--story-line,rgba(128,128,128,.4))}
+.story__ring img{width:100%;height:100%;object-fit:cover;border-radius:999px;border:3px solid var(--story-bg,#fff);background:var(--story-bg,#fff)}
+.story__t{font:500 11.5px/1.25 var(--f-body);max-width:78px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@property --sweep{syntax:'<angle>';inherits:false;initial-value:360deg}
+.story--film .story__ring{background:conic-gradient(from -90deg,#C89B3C var(--sweep),var(--story-line,rgba(128,128,128,.4)) 0)}
+@media (max-width:899.98px){
+  .stories{display:block;position:relative;padding:16px 0 12px;background:var(--story-bg);color:var(--story-fg)}
+  .stories ul{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline:var(--pad);padding-block:6px;margin-block:-6px;scroll-padding-inline:var(--pad);-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent)}
+  .stories ul::-webkit-scrollbar{display:none}
+  .stories li{flex:none}
+  @media (prefers-reduced-motion:no-preference){.js .story--film .story__ring{animation:ring 1.4s var(--m-out) .9s backwards}}
+}
+@keyframes ring{from{--sweep:0deg}}
+
+/* ---------- phone dock ---------- */
+.dock{display:none}
+@media (max-width:899.98px){
+  .dock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;padding:6px;border-radius:999px;background:var(--dock-bg);color:var(--dock-fg);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 2px rgba(0,0,0,.2),0 14px 40px rgba(0,0,0,.32);transform:translate3d(-50%,0,0);transition:transform .55s var(--m-ease)}
+  .dock.is-hid{transform:translate3d(-50%,calc(100% + 24px + env(safe-area-inset-bottom)),0)}
+  .dock__b{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;width:64px;height:52px;border-radius:999px;font:600 10.5px/1 var(--f-body);letter-spacing:.01em;opacity:.78;transition:background-color .25s,opacity .25s,transform .18s var(--m-out)}
+  .dock__b:active{transform:scale(.93)}
+  .dock__b.is-on{opacity:1;background:var(--dock-on)}
+  .dock__b .ico{width:21px;height:21px}
+  .dock__n{position:absolute;top:5px;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#C89B3C;color:#0B0B0C;font:700 10.5px/17px var(--f-body);font-style:normal;text-align:center}
+  .dock__n[hidden]{display:none}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  .ftr{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+}
+@media (max-width:350px){.dock__b{width:56px}}
+
+/* ---------- Shop menu: the two picture cards fill their column (no empty strip under the label) ---------- */
+@media (min-width:1024px){
+  .mega .mcard{display:flex;flex-direction:column}
+  .mega .mcard img{flex:1 1 0;min-height:170px;height:auto;aspect-ratio:auto}
+}
+
+/* ---------- curtain footer ---------- */
+.curtain{position:relative;pointer-events:none}
+.ftr.is-curtain{position:fixed;left:0;right:0;bottom:0;z-index:0}
+
+/* ---------- preview look switch ---------- */
+.looksw{position:fixed;left:50%;bottom:12px;z-index:70;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(14,15,18,.86);color:#F8F6F1;font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.looksw a{min-width:36px;min-height:34px;display:grid;place-items:center;padding:0 10px;border-radius:999px;opacity:.72;transition:opacity .2s,background-color .2s}
+.looksw a:hover{opacity:1}
+.looksw a[aria-current]{background:#F8F6F1;color:#0E0F12;opacity:1}
+@media (max-width:899.98px){.looksw{position:absolute;left:10px;bottom:auto;transform:none;top:calc(var(--ann-h) + var(--hdr-h) + 4px);font-size:11px}.looksw a{min-width:30px;min-height:30px;padding:0 8px}}
+html.is-locked .looksw{display:none}
+
+/* film player: a soft top shade so the title reads over bright footage; the two buttons never wrap */
+.player__frame::before{content:"";position:absolute;left:0;right:0;top:0;z-index:2;height:170px;background:linear-gradient(rgba(0,0,0,.52),rgba(0,0,0,.18) 60%,rgba(0,0,0,0));pointer-events:none}
+.player__info{flex:1 1 auto;min-width:0}
+.player__top>span{display:flex;flex:none}
+/* a section never makes the page scroll sideways (tilted cards before they settle, lean-in buttons near an edge);
+   clip, not hidden, so pinned scenes keep sticking */
+main>section{overflow-x:clip}
+/* ---------- scroll scenes on the compositor. Where the browser can tie an animation to the scroll, each scene's motion
+   runs there: no script and no repaint per frame, so it stays smooth on slow phones. Other browsers keep the --p frame
+   from motion.js (same curves). Ranges match motion.js: top = while the hero leaves the screen, pin = while a pinned
+   scene is held (desktop) or rises 95% of a screen (phones), none = while the block crosses the screen. ---------- */
+@supports (view-timeline:--scene block) and (animation-range:exit-crossing 0% exit-crossing 100%){
+  @media (prefers-reduced-motion:no-preference){
+    .js [data-scene]{view-timeline:--scene block}
+    .js [data-draw] .mk{animation:mk-draw linear both,mk-fill linear both;animation-timeline:--scene,--scene;
+      animation-range:cover calc(10% + var(--k) * 1.8%) cover calc(33.81% + var(--k) * 1.8%),cover 36% cover 50.29%}
+  }
+  @media (prefers-reduced-motion:no-preference) and (max-width:1023.98px){
+    .js [data-draw] .mk{animation-range:cover calc(12% + var(--k) * 1.2%) cover calc(26% + var(--k) * 1.2%),cover 30% cover 38%}
+  }
+}
+@keyframes mk-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes mk-fill{from{fill-opacity:0}to{fill-opacity:1}}
